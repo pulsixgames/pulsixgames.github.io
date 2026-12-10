@@ -1660,7 +1660,6 @@ $('#q').oninput = () => {
 const gameView = $('#gameView');
  
 function openGame(url) {
-  // Open a separate blank tab
   const tab = window.open('about:blank', '_blank');
 
   if (!tab) {
@@ -1668,30 +1667,94 @@ function openGame(url) {
     return;
   }
 
-  // Resolve the actual game URL
   const gameURL = new URL(url, document.baseURI).href;
+  const HOME_URL = 'https://pulsixgames.github.io/';
 
-  // Set up blank page
-  tab.document.title = 'Pulsix';
-  tab.document.body.style.cssText =
-    'margin:0;background:#000;overflow:hidden;';
+  tab.document.open();
+  tab.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>Pulsix</title>
+      <style>
+        * {
+          margin: 0;
+          padding: 0;
+          box-sizing: border-box;
+        }
 
-  // Load the game independently
-  const iframe = tab.document.createElement('iframe');
+        html, body {
+          width: 100%;
+          height: 100%;
+          overflow: hidden;
+          background: #000;
+        }
 
-  iframe.src = gameURL;
-  iframe.allow = 'fullscreen; autoplay; gamepad; clipboard-write';
-  iframe.allowFullscreen = true;
+        iframe {
+          position: fixed;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          border: none;
+        }
 
-  iframe.style.cssText = `
-    position:fixed;
-    inset:0;
-    width:100%;
-    height:100%;
-    border:0;
-  `;
+        #homeButton {
+          position: fixed;
+          top: 15px;
+          left: 15px;
+          z-index: 999999;
+          padding: 11px 17px;
+          border: 1px solid rgba(255,255,255,.2);
+          border-radius: 9px;
+          background: rgba(25,25,25,.85);
+          color: white;
+          font: 600 14px Arial, sans-serif;
+          cursor: pointer;
+          opacity: .35;
+          transition: opacity .2s, background .2s;
+        }
 
-  tab.document.body.appendChild(iframe);
+        #homeButton:hover {
+          opacity: 1;
+          background: #333;
+        }
+      </style>
+    </head>
+    <body>
+      <iframe id="gameFrame" allow="fullscreen; autoplay; gamepad; clipboard-write" allowfullscreen></iframe>
+      <button id="homeButton">⌂ Home</button>
+
+      <script>
+        document.getElementById('gameFrame').src = ${JSON.stringify(gameURL)};
+
+        document.getElementById('homeButton').addEventListener('click', () => {
+          const homeTab = window.open('about:blank', '_blank');
+
+          if (homeTab) {
+            homeTab.document.open();
+            homeTab.document.write(\`
+              <!DOCTYPE html>
+              <html>
+                <head><title>Pulsix</title></head>
+                <body style="margin:0;overflow:hidden;">
+                  <iframe
+                    src="${HOME_URL}"
+                    style="position:fixed;inset:0;width:100%;height:100%;border:0;"
+                  ></iframe>
+                </body>
+              </html>
+            \`);
+            homeTab.document.close();
+          }
+
+          window.close();
+        });
+      <\/script>
+    </body>
+    </html>
+  `);
+
+  tab.document.close();
 }
  
 function closeGame() {
