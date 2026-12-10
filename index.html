@@ -343,7 +343,7 @@ if (${showHome}) {
   homeBtn.innerHTML = '🏠&#xFE0E;<span>Go Home</span>';
   homeBtn.addEventListener('mouseenter', () => homeBtn.classList.add('expanded'));
   homeBtn.addEventListener('mouseleave', () => homeBtn.classList.remove('expanded'));
-  homeBtn.addEventListener('click', () => { iframe.src = iframe.src; });
+  homeBtn.addEventListener('click', () => {iframe.src = 'https://pulsixgames.github.io/site.html';});
   document.body.appendChild(homeBtn);
 }`;
  
@@ -353,7 +353,7 @@ if (${showHome}) {
   newTab.document.body.appendChild(script);
 }
  
-document.getElementById('bypass-button').addEventListener('click', () => launchCloak('site', false));
+document.getElementById('bypass-button').addEventListener('click', () => launchCloak('site.html', false));
  
  
 /* ==========================================================================
