@@ -1659,115 +1659,266 @@ $('#q').oninput = () => {
 /* ---- game viewer: games open on top of the menu (so the Home button can show during play) ---- */
 const gameView = $('#gameView');
  
-function openGame(url) {
-  const tab = window.open('about:blank', '_blank');
 
-  if (!tab) {
+const gameView = $('#gameView');
+
+const PULSIX_SITE = 'https://pulsixgames.github.io/site.html';
+const IS_CLOAKED = window.self !== window.top;
+
+function prepareBlankTab(tab, title = 'Pulsix') {
+  const doc = tab.document;
+
+  doc.open();
+  doc.write(`<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${title}</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+    }
+    iframe {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    #pulsix-home {
+      all: unset;
+      box-sizing: border-box;
+      position: fixed;
+      top: 20px;
+      right: 23px;
+      z-index: 99999;
+      height: 40px;
+      min-width: 40px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+      color: #f2f2f2;
+      background: radial-gradient(circle at 30% 22%,
+        rgba(255,255,255,.34),
+        rgba(255,255,255,.09) 55%,
+        rgba(255,255,255,.04));
+      backdrop-filter: blur(14px) saturate(170%);
+      -webkit-backdrop-filter: blur(14px) saturate(170%);
+      border: 1px solid rgba(255,255,255,.22);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.45),
+        inset 0 -6px 12px rgba(255,255,255,.05),
+        0 8px 22px rgba(0,0,0,.35);
+      transition:
+        transform .35s cubic-bezier(.3,1.7,.5,1),
+        box-shadow .25s,
+        border-color .25s;
+    }
+    #pulsix-home .ic {
+      position: relative;
+      width: 38px;
+      text-align: center;
+      font-size: 18px;
+    }
+    #pulsix-home .lb {
+      position: relative;
+      max-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      font: 600 .8rem Arial, sans-serif;
+      transition: max-width .35s ease, padding .35s ease;
+    }
+    #pulsix-home:hover .lb {
+      max-width: 90px;
+      padding-right: 14px;
+    }
+    #pulsix-home:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255,255,255,.38);
+    }
+    #pulsix-home:active {
+      transform: scale(.9);
+    }
+    #pulsix-home::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -80%;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(
+        115deg,
+        transparent,
+        rgba(255,255,255,.45),
+        transparent
+      );
+      transform: skewX(-18deg);
+      transition: left .6s ease;
+    }
+    #pulsix-home:hover::before {
+      left: 130%;
+    }
+  </style>
+</head>
+<body></body>
+</html>`);
+  doc.close();
+}
+
+function addGameFrame(tab, gameURL) {
+  const iframe = tab.document.createElement('iframe');
+
+  iframe.src = gameURL;
+  iframe.allow = 'fullscreen; autoplay; gamepad; clipboard-write';
+  iframe.allowFullscreen = true;
+
+  tab.document.body.appendChild(iframe);
+}
+
+function returnToPulsixFromCloak(gameTab) {
+  // Open the actual games page in a new about:blank tab.
+  const homeTab = window.open('about:blank', '_blank');
+
+  if (!homeTab) {
     alert('Please allow pop-ups for Pulsix.');
     return;
   }
 
-  const gameURL = new URL(url, document.baseURI).href;
-  const HOME_URL = 'https://pulsixgames.github.io/';
+  prepareBlankTab(homeTab, 'Pulsix');
+  addGameFrame(homeTab, PULSIX_SITE);
 
-  tab.document.open();
-  tab.document.write(`
-    <!DOCTYPE html>
-    <html>
-    <head>
-      <title>Pulsix</title>
-      <style>
-        * {
-          margin: 0;
-          padding: 0;
-          box-sizing: border-box;
-        }
-
-        html, body {
-          width: 100%;
-          height: 100%;
-          overflow: hidden;
-          background: #000;
-        }
-
-        iframe {
-          position: fixed;
-          inset: 0;
-          width: 100%;
-          height: 100%;
-          border: none;
-        }
-
-        #homeButton {
-          position: fixed;
-          top: 15px;
-          left: 15px;
-          z-index: 999999;
-          padding: 11px 17px;
-          border: 1px solid rgba(255,255,255,.2);
-          border-radius: 9px;
-          background: rgba(25,25,25,.85);
-          color: white;
-          font: 600 14px Arial, sans-serif;
-          cursor: pointer;
-          opacity: .35;
-          transition: opacity .2s, background .2s;
-        }
-
-        #homeButton:hover {
-          opacity: 1;
-          background: #333;
-        }
-      </style>
-    </head>
-    <body>
-      <iframe id="gameFrame" allow="fullscreen; autoplay; gamepad; clipboard-write" allowfullscreen></iframe>
-      <button id="homeButton">⌂ Home</button>
-
-      <script>
-        document.getElementById('gameFrame').src = ${JSON.stringify(gameURL)};
-
-        document.getElementById('homeButton').addEventListener('click', () => {
-          const homeTab = window.open('about:blank', '_blank');
-
-          if (homeTab) {
-            homeTab.document.open();
-            homeTab.document.write(\`
-              <!DOCTYPE html>
-              <html>
-                <head><title>Pulsix</title></head>
-                <body style="margin:0;overflow:hidden;">
-                  <iframe
-                    src="${HOME_URL}"
-                    style="position:fixed;inset:0;width:100%;height:100%;border:0;"
-                  ></iframe>
-                </body>
-              </html>
-            \`);
-            homeTab.document.close();
-          }
-
-          window.close();
-        });
-      <\/script>
-    </body>
-    </html>
-  `);
-
-  tab.document.close();
+  // Close the current game tab.
+  try {
+    gameTab.close();
+  } catch (e) {}
 }
- 
+
+function openGame(url) {
+  const gameURL = new URL(url, document.baseURI).href;
+
+  if (IS_CLOAKED) {
+    // CLOAK: game opens inside an about:blank tab.
+    const tab = window.open('about:blank', '_blank');
+
+    if (!tab) {
+      alert('Please allow pop-ups for Pulsix.');
+      return;
+    }
+
+    prepareBlankTab(tab);
+    addGameFrame(tab, gameURL);
+
+    // Use the existing liquid-glass Home button design.
+    const homeBtn = tab.document.createElement('button');
+    homeBtn.id = 'pulsix-home';
+    homeBtn.innerHTML =
+      '<span class="ic">🏠&#xFE0E;</span><span class="lb">Go Home</span>';
+
+    homeBtn.addEventListener('click', () => {
+      returnToPulsixFromCloak(tab);
+    });
+
+    tab.document.body.appendChild(homeBtn);
+
+    // Close the original site wrapper tab.
+    setTimeout(() => {
+      try {
+        window.top.close();
+      } catch (e) {}
+    }, 100);
+
+  } else {
+    // NO CLOAK: use a normal URL, never about:blank.
+    const launchURL = new URL(PULSIX_SITE);
+    launchURL.searchParams.set('play', gameURL);
+
+    const tab = window.open(launchURL.href, '_blank');
+
+    if (!tab) {
+      alert('Please allow pop-ups for Pulsix.');
+      return;
+    }
+
+    // The browser may block this if the original tab wasn't script-opened.
+    setTimeout(() => {
+      try {
+        window.close();
+      } catch (e) {}
+    }, 100);
+  }
+}
+
 function closeGame() {
   document.body.classList.remove('playing');
   gameView.classList.remove('open');
-  setTimeout(() => { if (!document.body.classList.contains('playing')) gameView.replaceChildren(); }, 300);   // removing the frame stops the game + its sound
+
+  setTimeout(() => {
+    if (!document.body.classList.contains('playing')) {
+      gameView.replaceChildren();
+    }
+  }, 300);
 }
- 
+
+// Detect a game launched in a normal No Cloak tab.
+const launchGameURL = new URLSearchParams(location.search).get('play');
+const isGameLaunchTab = !!launchGameURL;
+
+if (launchGameURL) {
+  try {
+    const parsedURL = new URL(launchGameURL);
+
+    if (parsedURL.protocol === 'https:' || parsedURL.protocol === 'http:') {
+      const iframe = document.createElement('iframe');
+
+      iframe.src = parsedURL.href;
+      iframe.allow = 'fullscreen; autoplay; gamepad; clipboard-write';
+      iframe.allowFullscreen = true;
+
+      gameView.replaceChildren(iframe);
+      gameView.classList.add('open');
+      document.body.classList.add('playing');
+    }
+  } catch (e) {
+    console.error('Invalid game URL:', e);
+  }
+}
+
 $('#homeBtn').onclick = () => {
+  if (isGameLaunchTab) {
+    // NO CLOAK: return in a normal tab, not about:blank.
+    const homeTab = window.open(PULSIX_SITE, '_blank');
+
+    if (!homeTab) {
+      alert('Please allow pop-ups for Pulsix.');
+      return;
+    }
+
+    try {
+      window.close();
+    } catch (e) {}
+
+    return;
+  }
+
   closeGame();
-  try { if (history.state && history.state.game) history.back(); } catch {}
+
+  try {
+    if (history.state && history.state.game) history.back();
+  } catch (e) {}
 };
-addEventListener('popstate', () => { if (document.body.classList.contains('playing')) closeGame(); });
+
+addEventListener('popstate', () => {
+  if (document.body.classList.contains('playing')) closeGame();
+});
  
 /* ---- clicks: filters, sidebar views, hearts, recently played, closing search ---- */
 document.addEventListener('click', e => {
