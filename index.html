@@ -353,7 +353,9 @@ if (${showHome}) {
   newTab.document.body.appendChild(script);
 }
  
-document.getElementById('bypass-button').addEventListener('click', () => launchCloak('site.html', false));
+ document.getElementById('bypass-button').addEventListener('click', () => {
+  launchCloak('https://pulsixgames.github.io/site.html', false);
+});
  
  
 /* ==========================================================================
