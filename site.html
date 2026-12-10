@@ -1658,9 +1658,6 @@ $('#q').oninput = () => {
  
 /* ---- game viewer: games open on top of the menu (so the Home button can show during play) ---- */
 const gameView = $('#gameView');
- 
-
-const gameView = $('#gameView');
 
 const PULSIX_SITE = 'https://pulsixgames.github.io/site.html';
 const IS_CLOAKED = window.self !== window.top;
@@ -1837,25 +1834,12 @@ function openGame(url) {
     }, 100);
 
   } else {
-    // NO CLOAK: use a normal URL, never about:blank.
+    // NO CLOAK: reuse the current tab. Never open about:blank.
     const launchURL = new URL(PULSIX_SITE);
     launchURL.searchParams.set('play', gameURL);
 
-    const tab = window.open(launchURL.href, '_blank');
-
-    if (!tab) {
-      alert('Please allow pop-ups for Pulsix.');
-      return;
-    }
-
-    // The browser may block this if the original tab wasn't script-opened.
-    setTimeout(() => {
-      try {
-        window.close();
-      } catch (e) {}
-    }, 100);
+    window.location.href = launchURL.href;
   }
-}
 
 function closeGame() {
   document.body.classList.remove('playing');
