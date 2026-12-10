@@ -1659,6 +1659,7 @@ $('#q').oninput = () => {
 /* ---- game viewer: games open on top of the menu (so the Home button can show during play) ---- */
 const gameView = $('#gameView');
 <<<<<<< HEAD
+<<<<<<< HEAD
 
 const PULSIX_SITE = 'https://pulsixgames.github.io/site.html';
 const IS_CLOAKED = window.self !== window.top;
@@ -1781,6 +1782,21 @@ function addGameFrame(tab, gameURL) {
 
   tab.document.body.appendChild(iframe);
 =======
+=======
+ 
+function openGame(url) {
+  const frame = document.createElement('iframe');
+  frame.title = 'Game';
+  frame.allow = 'fullscreen; autoplay; gamepad; clipboard-write';
+  frame.src = url;
+  frame.addEventListener('load', () => { try { frame.contentWindow.focus(); } catch {} });
+  gameView.replaceChildren(frame);
+  gameView.classList.add('open');
+  document.body.classList.add('playing');
+  $('#pane').classList.remove('open');
+  try { history.pushState({ game: true }, ''); } catch {}   // so the browser Back button returns to the menu
+}
+>>>>>>> parent of 5ad53aa1 (Update site.html)
  
 function openGame(url) {
   const frame = document.createElement('iframe');
