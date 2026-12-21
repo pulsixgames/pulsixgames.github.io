@@ -1,0 +1,6 @@
+{
+  "name": "Frame",
+  "description": "Free guided photography camera and non-destructive film darkroom. Find compositions, follow pose guides, capture cleanly, develop film-inspired looks, and save locally with no account required.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
